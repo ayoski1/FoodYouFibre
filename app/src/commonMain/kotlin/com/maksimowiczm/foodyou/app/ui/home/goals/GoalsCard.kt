@@ -106,24 +106,21 @@ internal fun GoalsCard(
 ) {
     val proteinsPercentage =
         animateFloatAsState(
-                targetValue = if (proteinsGoal > 0) proteins.toFloat() / proteinsGoal else 0f,
-                animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
-            )
-            .value
+            targetValue = if (proteinsGoal > 0) proteins.toFloat() / proteinsGoal else 0f,
+            animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        )
 
     val carbsPercentage =
         animateFloatAsState(
-                targetValue = if (carbohydratesGoal > 0) carbohydrates.toFloat() / carbohydratesGoal else 0f,
-                animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
-            )
-            .value
+            targetValue = if (carbohydratesGoal > 0) carbohydrates.toFloat() / carbohydratesGoal else 0f,
+            animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        )
 
     val fatsPercentage =
         animateFloatAsState(
-                targetValue = if (fatsGoal > 0) fats.toFloat() / fatsGoal else 0f,
-                animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
-            )
-            .value
+            targetValue = if (fatsGoal > 0) fats.toFloat() / fatsGoal else 0f,
+            animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+        )
 
     FoodYouHomeCard(modifier = modifier, onClick = onClick, onLongClick = onLongClick) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -164,9 +161,9 @@ internal fun GoalsCard(
 private fun GoalsCardContent(
     energy: Int,
     energyGoal: Int,
-    proteinsPercentage: Float,
-    carbsPercentage: Float,
-    fatsPercentage: Float,
+    proteinsPercentage: State<Float>,
+    carbsPercentage: State<Float>,
+    fatsPercentage: State<Float>,
     fibreModel: DaySummaryModel?,
     modifier: Modifier = Modifier,
 ) {
@@ -249,7 +246,7 @@ private fun GoalsCardContent(
                     when (field) {
                         NutrientsOrder.Proteins ->
                             MacroBar(
-                                progress = proteinsPercentage,
+                                progress = { proteinsPercentage.value },
                                 containerColor =
                                     nutrientsPalette.proteinsOnSurfaceContainer.copy(alpha = .25f),
                                 barColor = nutrientsPalette.proteinsOnSurfaceContainer,
@@ -257,7 +254,7 @@ private fun GoalsCardContent(
 
                         NutrientsOrder.Fats ->
                             MacroBar(
-                                progress = fatsPercentage,
+                                progress = { fatsPercentage.value },
                                 containerColor =
                                     nutrientsPalette.fatsOnSurfaceContainer.copy(alpha = .25f),
                                 barColor = nutrientsPalette.fatsOnSurfaceContainer,
@@ -265,7 +262,7 @@ private fun GoalsCardContent(
 
                         NutrientsOrder.Carbohydrates ->
                             MacroBar(
-                                progress = carbsPercentage,
+                                progress = { carbsPercentage.value },
                                 containerColor =
                                     nutrientsPalette.carbohydratesOnSurfaceContainer.copy(alpha = .25f),
                                 barColor = nutrientsPalette.carbohydratesOnSurfaceContainer,
@@ -302,7 +299,7 @@ private fun FibreSummary(model: DaySummaryModel) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MacroBar(
-                progress = fraction,
+                progress = { fraction },
                 containerColor = color.copy(alpha = .25f),
                 barColor = color,
                 modifier = Modifier.height(36.dp),
@@ -352,20 +349,21 @@ internal fun macroBarFractions(progress: Float): MacroBarFractions = when {
 
 @Composable
 private fun MacroBar(
-    progress: Float,
+    progress: () -> Float,
     containerColor: Color,
     barColor: Color,
     modifier: Modifier = Modifier,
     barWidth: Dp = 20.dp,
     overflowColor: Color = MaterialTheme.colorScheme.error,
 ) {
-    val fractions = macroBarFractions(progress)
     Canvas(
         modifier = modifier
             .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 4.dp, bottomEnd = 4.dp))
             .fillMaxHeight()
             .width(barWidth),
     ) {
+        // Read the animation in the draw phase so only this bar redraws on each frame.
+        val fractions = macroBarFractions(progress())
         val withinHeight = fractions.withinTarget * size.height
         val capHeight = fractions.aboveTarget * size.height
         val boundary = size.height - withinHeight
@@ -527,21 +525,21 @@ private fun GoalsCardSkeleton(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     MacroBar(
-                        progress = 1f,
+                        progress = { 1f },
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         barColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier.shimmer(shimmer),
                     )
 
                     MacroBar(
-                        progress = 1f,
+                        progress = { 1f },
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         barColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier.shimmer(shimmer),
                     )
 
                     MacroBar(
-                        progress = 1f,
+                        progress = { 1f },
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         barColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier.shimmer(shimmer),
