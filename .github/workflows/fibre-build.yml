@@ -1,4 +1,4 @@
-name: Food You Fibre test build
+name: Food You Fibre performance build
 on:
   workflow_dispatch:
   push:
@@ -26,9 +26,9 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;35.0.0 build-tools;36.0.0'
           log-accepted-android-sdk-licenses: false
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx2048m -Dfile.encoding=UTF-8" -Pkotlin.compiler.execution.strategy=in-process :app:testDebugUnitTest :app:assembleDebug
+      - run: ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx4096m -Dfile.encoding=UTF-8" -Pkotlin.compiler.execution.strategy=in-process :app:testDebugUnitTest :app:assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: FoodYouFibre-test-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: FoodYouFibre-unsigned-release
+          path: app/build/outputs/apk/release/*-unsigned.apk
           if-no-files-found: error

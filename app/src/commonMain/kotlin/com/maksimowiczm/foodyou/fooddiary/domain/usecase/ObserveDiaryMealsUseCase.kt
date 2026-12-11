@@ -11,6 +11,7 @@ import com.maksimowiczm.foodyou.fooddiary.domain.repository.MealRepository
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -43,6 +44,8 @@ class ObserveDiaryMealsUseCase(
                     }
                 }
             }
+            // A clock tick should only restart entry observers when the meal list changes.
+            .distinctUntilChanged()
             .flatMapLatest { meals ->
                 val diaryEntries =
                     meals.map { meal ->
