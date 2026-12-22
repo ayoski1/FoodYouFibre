@@ -148,6 +148,7 @@ private fun Activity.DeveloperScreen(onReplaced: () -> Unit) {
                         }
                     }
                 }
+                item { TextButton(onClick = { startActivity(android.content.Intent(this@DeveloperScreen, TimedImportActivity::class.java)) }) { Text("Import timed diary file") } }
                 item { SaveDatabaseListItem() }
                 item {
                     ReplaceDatabaseListItem(

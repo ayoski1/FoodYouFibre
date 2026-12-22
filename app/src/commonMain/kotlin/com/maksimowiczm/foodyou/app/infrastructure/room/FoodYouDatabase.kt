@@ -56,6 +56,7 @@ import com.maksimowiczm.foodyou.sponsorship.infrastructure.room.SponsorshipEntit
             FoodEventEntity::class,
             SearchEntry::class,
             MealEntity::class,
+            DiaryReceipt::class,
             MeasurementEntity::class,
             DiaryProductEntity::class,
             DiaryRecipeEntity::class,
@@ -116,6 +117,7 @@ import com.maksimowiczm.foodyou.sponsorship.infrastructure.room.SponsorshipEntit
              * @see [FoodSearchFtsCyrillicMigration] Add Cyrillic tokenizer support to FTS tables
              */
             AutoMigration(from = 32, to = 33), // Add optional eating times
+            AutoMigration(from = 33, to = 34),
         ],
 )
 @TypeConverters(
@@ -130,6 +132,7 @@ abstract class FoodYouDatabase :
     FoodSearchDatabase,
     FoodDiaryDatabase,
     SponsorshipDatabase {
+    abstract fun timedImports(): TimedImportDao
 
     override suspend fun <T> withTransaction(block: suspend DomainTransactionScope<T>.() -> T): T =
         useWriterConnection {
@@ -140,7 +143,7 @@ abstract class FoodYouDatabase :
         }
 
     companion object {
-        const val VERSION = 33
+        const val VERSION = 34
 
         private val migrations: List<Migration> =
             listOf(
