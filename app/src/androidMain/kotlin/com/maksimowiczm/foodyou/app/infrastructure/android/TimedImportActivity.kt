@@ -84,7 +84,7 @@ class TimedImportActivity : ComponentActivity() {
         val checks=rows.map { item ->
             val r=item.data.row
             val c=r.consumption
-            val p=r.product
+            val p=item.data.product
             val action=item.blocked ?: if(item.match==null) "New product" else "Reuse ${item.match.name}"
             val check=CheckBox(this).apply {
                 text=listOfNotNull("${p.name} · ${c.amount} ${c.unit}",p.brand,
